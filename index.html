@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warung Ridwan Shaleh - Profesional & Modern</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        body {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Analog Clock Styling */
+        .clock {
+            width: 100px;
+            height: 100px;
+            border: 4px solid #10b981;
+            border-radius: 50%;
+            position: relative;
+            background: white;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+        .clock::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            border-radius: 10px;
+            transition: all 0.05s cubic-bezier(0.1, 2.7, 0.58, 1);
+        }
+        .hour-hand { width: 4px; height: 25%; background: #1f2937; z-index: 3; }
+        .min-hand { width: 3px; height: 35%; background: #4b5563; z-index: 2; }
+        .second-hand { width: 2px; height: 40%; background: #ef4444; z-index: 1; }
+
+        .product-chip input:checked + label {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+        }
+
+        .floating-button {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .floating-button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.4);
+        }
+
+        .status-badge {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="py-8 px-4">
+
+    <div class="max-w-xl mx-auto">
+        <!-- Widget Waktu & Info -->
+        <div class="flex flex-col items-center mb-8 space-y-4">
+            <!-- Analog Clock -->
+            <div class="clock mb-2">
+                <div class="hand hour-hand" id="hourHand"></div>
+                <div class="hand min-hand" id="minHand"></div>
+                <div class="hand second-hand" id="secondHand"></div>
+            </div>
+            
+            <!-- Digital Date & Status -->
+            <div class="text-center">
+                <h3 id="currentDate" class="text-gray-700 font-bold text-lg italic">Memuat Tanggal...</h3>
+                <div id="shopStatus" class="mt-2 inline-flex items-center px-4 py-1 rounded-full text-sm font-bold shadow-sm">
+                    <span class="status-badge w-2 h-2 rounded-full mr-2"></span>
+                    <span id="statusText">Mengecek Status...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Brand Header -->
+        <div class="text-center mb-10">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-emerald-600 rounded-3xl mb-4 shadow-xl shadow-emerald-200">
+                <i class="fas fa-shopping-basket text-white text-3xl"></i>
+            </div>
+            <h1 class="text-4xl font-extrabold text-gray-800 tracking-tight">Ridwan <span class="text-emerald-600">Shaleh</span></h1>
+            <p class="text-gray-500 mt-2 font-medium italic">"Belanja Segar, Hati Senang"</p>
+        </div>
+
+        <div class="glass-card p-6 md:p-10">
+            <form id="orderForm" class="space-y-10">
+                
+                <!-- 1. Data Pemesan -->
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-id-card text-emerald-600"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800">Data Pemesan</h2>
+                    </div>
+                    <div class="grid gap-4">
+                        <input type="text" id="nama" required 
+                            class="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
+                            placeholder="Nama Lengkap Anda">
+                        <input type="tel" id="whatsapp" required 
+                            class="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
+                            placeholder="Nomor WhatsApp (Contoh: 0812...)">
+                    </div>
+                </div>
+
+                <!-- 2. Produk -->
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-store text-emerald-600"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800">Pilih Produk</h2>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="product-chip">
+                            <input type="checkbox" name="produk" value="Beras" id="p1" class="hidden">
+                            <label for="p1" class="flex items-center gap-3 p-4 border border-gray-100 rounded-2xl cursor-pointer transition-all hover:bg-emerald-50 font-semibold text-gray-600">
+                                🌾 Beras
+                            </label>
+                        </div>
+                        <div class="product-chip">
+                            <input type="checkbox" name="produk" value="Minyak Goreng" id="p2" class="hidden">
+                            <label for="p2" class="flex items-center gap-3 p-4 border border-gray-100 rounded-2xl cursor-pointer transition-all hover:bg-emerald-50 font-semibold text-gray-600">
+                                🧴 Minyak
+                            </label>
+                        </div>
+                        <div class="product-chip">
+                            <input type="checkbox" name="produk" value="Gula Pasir" id="p3" class="hidden">
+                            <label for="p3" class="flex items-center gap-3 p-4 border border-gray-100 rounded-2xl cursor-pointer transition-all hover:bg-emerald-50 font-semibold text-gray-600">
+                                🍬 Gula
+                            </label>
+                        </div>
+                        <div class="product-chip">
+                            <input type="checkbox" name="produk" value="Telur Ayam" id="p4" class="hidden">
+                            <label for="p4" class="flex items-center gap-3 p-4 border border-gray-100 rounded-2xl cursor-pointer transition-all hover:bg-emerald-50 font-semibold text-gray-600">
+                                🥚 Telur
+                            </label>
+                        </div>
+                        <div class="product-chip">
+                            <input type="checkbox" name="produk" value="Mie Instan" id="p5" class="hidden">
+                            <label for="p5" class="flex items-center gap-3 p-4 border border-gray-100 rounded-2xl cursor-pointer transition-all hover:bg-emerald-50 font-semibold text-gray-600">
+                                🍜 Mie
+                            </label>
+                        </div>
+                        <div class="product-chip">
+                            <input type="checkbox" name="produk" value="Gas LPG" id="p6" class="hidden">
+                            <label for="p6" class="flex items-center gap-3 p-4 border border-gray-100 rounded-2xl cursor-pointer transition-all hover:bg-emerald-50 font-semibold text-gray-600">
+                                🔥 Gas LPG
+                            </label>
+                        </div>
+                    </div>
+                    <textarea id="produkLainnya" rows="2" 
+                        class="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 transition-all text-sm"
+                        placeholder="Detail jumlah atau produk lainnya (Contoh: Beras 5kg, Telur 1kg)..."></textarea>
+                </div>
+
+                <!-- 3. Pengiriman -->
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-truck text-emerald-600"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800">Metode Antar</h2>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="metodeAmbil" value="Ambil di Warung" checked class="hidden peer">
+                            <div class="p-4 border-2 border-gray-100 rounded-2xl peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-center transition-all">
+                                <span class="font-bold text-gray-700">Ambil Sendiri</span>
+                            </div>
+                        </label>
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="metodeAmbil" value="Antar ke Rumah" class="hidden peer">
+                            <div class="p-4 border-2 border-gray-100 rounded-2xl peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-center transition-all">
+                                <span class="font-bold text-gray-700">Kirim Alamat</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div id="sectionAlamat" class="hidden animate-in slide-in-from-top-2 duration-300">
+                        <div class="p-6 bg-emerald-50 rounded-3xl space-y-3 border border-emerald-100">
+                            <input type="text" id="alamat" placeholder="Alamat Lengkap" 
+                                class="w-full px-4 py-3 rounded-xl border-none outline-none focus:ring-2 focus:ring-emerald-500">
+                            <input type="text" id="patokan" placeholder="Patokan Rumah" 
+                                class="w-full px-4 py-3 rounded-xl border-none outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Pembayaran -->
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-wallet text-emerald-600"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800">Pembayaran</h2>
+                    </div>
+                    <select id="pembayaran" class="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 font-semibold text-gray-700">
+                        <option value="Tunai / COD">💵 Bayar di Tempat (Tunai)</option>
+                        <option value="Transfer Bank">🏦 Transfer Bank</option>
+                        <option value="QRIS">📱 Scan QRIS</option>
+                    </select>
+                </div>
+
+                <!-- 5. Tombol Kirim -->
+                <div class="pt-6">
+                    <button type="button" onclick="sendToWhatsApp()" 
+                        class="floating-button w-full bg-emerald-600 text-white font-bold py-5 rounded-3xl flex items-center justify-center gap-4 text-xl shadow-xl shadow-emerald-200">
+                        <i class="fab fa-whatsapp text-3xl"></i>
+                        <span>Pesan Sekarang</span>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Professional Footer Info -->
+        <div class="mt-12 glass-card p-6 border-t-4 border-emerald-600">
+            <div class="grid grid-cols-2 gap-4 text-center">
+                <div class="border-r border-gray-100">
+                    <p class="text-xs text-gray-400 font-bold uppercase tracking-widest mb-1">Jam Buka</p>
+                    <p class="text-emerald-600 font-extrabold text-xl">08:00 Pagi</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 font-bold uppercase tracking-widest mb-1">Jam Tutup</p>
+                    <p class="text-red-500 font-extrabold text-xl">21:00 Malam</p>
+                </div>
+            </div>
+            <div class="mt-6 pt-4 border-t border-gray-50 text-center">
+                <p class="text-gray-400 text-xs font-medium italic">"Terima kasih telah mempercayai Warung Ridwan Shaleh"</p>
+                <p class="text-gray-300 text-[10px] mt-2 tracking-tighter">&copy; 2025 Ridwan Shaleh Digital System</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi Jam Analog & Tanggal & Status
+        function updateTime() {
+            const now = new Date();
+            
+            // Jam Analog
+            const seconds = now.getSeconds();
+            const minutes = now.getMinutes();
+            const hours = now.getHours();
+
+            const secDeg = ((seconds / 60) * 360);
+            const minDeg = ((minutes / 60) * 360) + ((seconds/60)*6);
+            const hourDeg = ((hours / 12) * 360) + ((minutes/60)*30);
+
+            document.getElementById('secondHand').style.transform = `rotate(${secDeg}deg)`;
+            document.getElementById('minHand').style.transform = `rotate(${minDeg}deg)`;
+            document.getElementById('hourHand').style.transform = `rotate(${hourDeg}deg)`;
+
+            // Tanggal
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('id-ID', options);
+
+            // Status Buka/Tutup (08:00 - 21:00)
+            const statusDiv = document.getElementById('shopStatus');
+            const statusText = document.getElementById('statusText');
+            const badge = statusDiv.querySelector('.status-badge');
+
+            if (hours >= 8 && hours < 21) {
+                statusDiv.className = "mt-2 inline-flex items-center px-4 py-1 rounded-full text-sm font-bold shadow-sm bg-emerald-100 text-emerald-700 border border-emerald-200";
+                statusText.textContent = "SEDANG BUKA";
+                badge.className = "status-badge w-2 h-2 rounded-full mr-2 bg-emerald-500";
+            } else {
+                statusDiv.className = "mt-2 inline-flex items-center px-4 py-1 rounded-full text-sm font-bold shadow-sm bg-red-100 text-red-700 border border-red-200";
+                statusText.textContent = "SEDANG TUTUP";
+                badge.className = "status-badge w-2 h-2 rounded-full mr-2 bg-red-500";
+            }
+        }
+
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Toggle Alamat
+        const radios = document.getElementsByName('metodeAmbil');
+        const sectionAlamat = document.getElementById('sectionAlamat');
+
+        radios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if(e.target.value === 'Antar ke Rumah') {
+                    sectionAlamat.classList.remove('hidden');
+                } else {
+                    sectionAlamat.classList.add('hidden');
+                }
+            });
+        });
+
+        function sendToWhatsApp() {
+            const nama = document.getElementById('nama').value;
+            const wa = document.getElementById('whatsapp').value;
+            const metodeAmbil = document.querySelector('input[name="metodeAmbil"]:checked').value;
+            const pembayaran = document.getElementById('pembayaran').value;
+            
+            let produkList = [];
+            document.querySelectorAll('input[name="produk"]:checked').forEach(cb => produkList.push(cb.value));
+            const detailLainnya = document.getElementById('produkLainnya').value;
+
+            if (!nama || !wa || (produkList.length === 0 && !detailLainnya)) {
+                alert("Mohon lengkapi data pesanan Anda!");
+                return;
+            }
+
+            const nomorTujuan = "6281234567890"; // GANTI DENGAN NOMOR ANDA
+
+            const pesan = 
+`⚡ *ORDER WARUNG RIDWAN SHALEH* ⚡
+-----------------------------------------
+👤 *NAMA:* ${nama}
+📱 *WA:* ${wa}
+
+📦 *PESANAN:*
+${produkList.map(p => "• " + p).join('\n')}
+${detailLainnya ? "\n📝 *DETAIL:* \n" + detailLainnya : ""}
+
+🚚 *METODE:* ${metodeAmbil}
+${metodeAmbil === 'Antar ke Rumah' ? "🏠 *ALAMAT:* " + document.getElementById('alamat').value + "\n📍 *PATOKAN:* " + document.getElementById('patokan').value : ""}
+
+💰 *PEMBAYARAN:* ${pembayaran}
+-----------------------------------------
+_Sent via Ridwan Shaleh Digital Store_`;
+
+            window.open(`https://api.whatsapp.com/send?phone=${nomorTujuan}&text=${encodeURIComponent(pesan)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
